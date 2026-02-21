@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>GuardianAI Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      height: 100vh;
+      background: #1e293b;
+      padding-top: 30px;
+      box-shadow: 5px 0 20px rgba(168,85,247,0.2);
+    }
+
+    .logo {
+      text-align: center;
+      font-size: 25px;
+      font-weight: bold;
+      color: #c084fc;
+      margin-bottom: 35px;
+      padding-bottom: 45px;
+    }
+
+    .menu-item {
+      padding: 15px 25px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .menu-item:hover {
+      background: linear-gradient(90deg,#a855f7,#d946ef);
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 40px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 20px rgba(168,85,247,0.2);
+    }
+
+    button {
+      background: linear-gradient(90deg,#a855f7,#d946ef);
+      border: none;
+      padding: 10px 20px;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: white;
+      border-radius: 8px;
+    }
+
+    .sos-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #ef4444;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      font-size: 18px;
+      border: none;
+      color: white;
+    }
+
+    /* Sidebar must be relative */
+.sidebar {
+  position: relative;
+}
+
+/* Logo positioning */
+.sidebar-logo {
+  padding-top: 17px;
+  position: absolute;
+  top: 15px;
+  left: 15px;
+}
+
+.sidebar-logo svg {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 6px rgba(168,85,247,0.7));
+}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo">GuardianAI</div>
+  <div class="menu-item" onclick="showSection('dashboard')">Dashboard</div>
+  <div class="menu-item" onclick="showSection('chatbot')">AI Chatbot</div>
+  <div class="menu-item" onclick="showSection('safeRoute')">Safe Route AI</div>
+  <div class="menu-item" onclick="showSection('emotion')">Emotion Detection AI</div>
+  <div class="menu-item" onclick="showSection('areaSafety')">Area Safety Check</div>
+  <div class="menu-item" onclick="showSection('report')">Report Incident</div>
+   <div class="menu-item" onclick="showSection('risk')">AI Risk Score</div> 
+  <div class="menu-item" onclick="showSection('heatmap')">Risk Heatmap</div>
+  <div class="menu-item" onclick="showSection('history')">Incident History</div>
+  
+  
+  
+ 
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+    <!-- Shield Logo Top Left -->
+<div class="sidebar-logo">
+  <svg viewBox="0 0 24 24">
+    <defs>
+      <linearGradient id="shieldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7"/>
+        <stop offset="100%" stop-color="#d946ef"/>
+      </linearGradient>
+    </defs>
+
+    <path d="M12 2 L20 6 V11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 V6 Z"
+          fill="none"
+          stroke="url(#shieldGradient)"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+  </svg>
+</div>
+
+  <!-- Dashboard -->
+ <!-- ===== IMPRESSIVE DASHBOARD SECTION ===== -->
+<div id="dashboard" class="section">
+  <div class="card">
+    <h2>📊 GuardianAI Analytics Dashboard</h2>
+
+    <!-- Stats Row -->
+    <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:30px;">
+
+      <div class="card" style="flex:1; min-width:200px; text-align:center;">
+        <h3>Total Incidents</h3>
+        <h1 id="totalIncidents">0</h1>
+      </div>
+
+      <div class="card" style="flex:1; min-width:200px; text-align:center;">
+        <h3>High Risk Cases</h3>
+        <h1 id="highCount" style="color:#ef4444;">0</h1>
+      </div>
+
+      <div class="card" style="flex:1; min-width:200px; text-align:center;">
+        <h3>Medium Risk</h3>
+        <h1 id="mediumCount" style="color:#eab308;">0</h1>
+      </div>
+
+      <div class="card" style="flex:1; min-width:200px; text-align:center;">
+        <h3>Low Risk</h3>
+        <h1 id="lowCount" style="color:#22c55e;">0</h1>
+      </div>
+
+    </div>
+
+    <!-- Charts Section -->
+    <div style="display:flex; flex-wrap:wrap; gap:30px;">
+
+      <div style="flex:1; min-width:350px;">
+        <canvas id="severityChart"></canvas>
+      </div>
+
+      <div style="flex:1; min-width:350px;">
+        <canvas id="typeChart"></canvas>
+      </div>
+
+      <div style="width:100%;">
+        <canvas id="monthlyChart"></canvas>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  <!-- Report -->
+  <div id="report" class="section" style="display:none;">
+    <div class="card">
+      <h2>Report Incident</h2>
+      <select id="type">
+        <option>Stalking</option>
+        <option>Harassment</option>
+        <option>Assault</option>
+      </select>
+
+      <select id="severity">
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+      </select>
+
+      <input id="location" placeholder="Location">
+      <textarea id="desc" placeholder="Describe situation"></textarea>
+      <button onclick="reportIncident()">Submit</button>
+    </div>
+  </div>
+
+  <!-- AI Risk --> 
+  <div id="risk" class="section" style="display:none;">
+    <div class="card">
+      <h2>AI Risk Analysis</h2>
+      <p>High Severity Count × 3 + Medium × 2 + Low</p>
+      <button onclick="calculateRisk()">Calculate Risk</button>
+      <h3 id="riskResult"></h3>
+    </div>
+  </div> 
+
+  <div id="risk" class="section" style="display:none;">
+  <div class="card">
+    <h2>📍 AI Location-Wise Risk Analysis</h2>
+    <button onclick="calculateLocationRisk()">Analyze Locations</button>
+    <br><br>
+    <div id="riskResults"></div>
+  </div>
+</div>
+
+  <!-- Heatmap -->
+  <div id="heatmap" class="section" style="display:none;">
+    <div class="card">
+      <h2>Risk Heatmap (Demo)</h2>
+      <p style="color:red;">🔴 High Risk Areas</p>
+      <p style="color:yellow;">🟡 Medium Risk</p>
+      <p style="color:green;">🟢 Safe Areas</p>
+    </div>
+  </div>
+
+  <!-- Chatbot -->
+  <div id="chatbot" class="section" style="display:none;">
+    <div class="card">
+      <h2>AI Safety Chatbot</h2>
+      <input id="chatInput" placeholder="Ask something...">
+      <button onclick="chatbotReply()">Send</button>
+      <p id="chatOutput"></p>
+    </div>
+  </div>
+
+ 
+
+  <div id="history" class="section" style="display:none;">
+  <div class="card">
+    <h2>📜 Incident History</h2>
+
+    <h3>Add Incident Manually</h3>
+
+    <input id="historyLocation" placeholder="Location">
+    
+    <select id="historySeverity">
+      <option value="Low">Low</option>
+      <option value="Medium">Medium</option>
+      <option value="High">High</option>
+    </select>
+
+    <input id="historyType" placeholder="Type (Stalking, Harassment etc)">
+    
+    <button onclick="addHistoryIncident()">Add Incident</button>
+
+    <hr><br>
+
+    <h3>All Incidents</h3>
+    <div id="incidentList"></div>
+  </div>
+ </div>
+
+  
+  <div id="emotion" class="section" style="display:none;">
+  <div class="card">
+    <h2>🎙 AI Emotion Detection from Voice</h2>
+    <p>Click start and speak naturally.</p>
+
+    <button onclick="startEmotionDetection()">Start Listening</button>
+    <button onclick="stopEmotionDetection()">Stop</button>
+
+    <br><br>
+
+    <h3>Detected Text:</h3>
+    <p id="voiceText"></p>
+
+    <h3>Emotion Result:</h3>
+    <p id="emotionResult" style="font-size:20px;"></p>
+  </div>
+</div>
+<div id="safeRoute" class="section" style="display:none;">
+  <div class="card">
+    <h2>🧭 AI Safe Route Navigation</h2>
+
+    <input id="startLocation" placeholder="Start Location">
+    <input id="endLocation" placeholder="Destination">
+
+    <button onclick="calculateSafeRoute()">Find Safest Route</button>
+
+    <br><br>
+    <div id="routeResult"></div>
+  </div>
+</div>
+
+
+
+
+</div>
+
+<button class="sos-btn" onclick="sendSOS()">SOS</button>
+
+<script>
+    function loadDashboardData() {
+
+  let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
+
+  let high = 0, medium = 0, low = 0;
+  let typeData = { Stalking:0, Harassment:0, Assault:0 };
+
+  incidents.forEach(i => {
+    if (i.severity === "High") high++;
+    if (i.severity === "Medium") medium++;
+    if (i.severity === "Low") low++;
+
+    if (typeData[i.type] !== undefined)
+      typeData[i.type]++;
+  });
+
+  document.getElementById("totalIncidents").innerText = incidents.length;
+  document.getElementById("highCount").innerText = high;
+  document.getElementById("mediumCount").innerText = medium;
+  document.getElementById("lowCount").innerText = low;
+
+  generateCharts(high, medium, low, typeData);
+}
+
+function generateCharts(high, medium, low, typeData) {
+
+  // Bar Chart - Severity
+  new Chart(document.getElementById("severityChart"), {
+    type: 'bar',
+    data: {
+      labels: ["High", "Medium", "Low"],
+      datasets: [{
+        label: "Incidents by Severity",
+        data: [high, medium, low],
+        backgroundColor: ["#ef4444", "#eab308", "#22c55e"]
+      }]
+    }
+  });
+
+  // Doughnut Chart - Types
+  new Chart(document.getElementById("typeChart"), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(typeData),
+      datasets: [{
+        data: Object.values(typeData),
+        backgroundColor: ["#a855f7", "#06b6d4", "#f97316"]
+      }]
+    }
+  });
+
+  // Line Chart - Monthly Trend (Demo Random Data)
+  let monthlyData = [];
+  for (let i = 0; i < 12; i++) {
+    monthlyData.push(Math.floor(Math.random() * 20));
+  }
+
+  new Chart(document.getElementById("monthlyChart"), {
+    type: 'line',
+    data: {
+      labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+      datasets: [{
+        label: "Monthly Incident Trend",
+        data: monthlyData,
+        borderColor: "#a855f7",
+        fill: false,
+        tension: 0.3
+      }]
+    }
+  });
+}
+
+loadDashboardData();
+    
+    
+ function checkAreaSafety() {
+
+  let location = document.getElementById("checkLocation").value.trim();
+  let time = document.getElementById("timeSelect").value;
+  let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
+  let emotionRisk = parseInt(localStorage.getItem("emotionRisk")) || 0;
+
+  if (!location) {
+    alert("Enter area name");
+    return;
+  }
+
+  let filtered = incidents.filter(i => 
+    i.location.toLowerCase() === location.toLowerCase()
+  );
+
+  let high = filtered.filter(i => i.severity === "High").length;
+  let medium = filtered.filter(i => i.severity === "Medium").length;
+  let low = filtered.filter(i => i.severity === "Low").length;
+
+  let score = (high * 3) + (medium * 2) + low;
+
+  // Night Risk Bonus
+  if (time === "night") {
+    score += 2;
+  }
+
+  // Emotion based bonus
+  score += emotionRisk;
+
+  let resultText = "";
+  let color = "";
+
+  if (score <= 4) {
+    resultText = "🟢 This Area is SAFE for travel.";
+    color = "#22c55e";
+  }
+  else if (score <= 8) {
+    resultText = "🟡 Moderate Risk. Stay Alert.";
+    color = "#eab308";
+  }
+  else {
+    resultText = "🔴 UNSAFE Area for Women Travel!";
+    color = "#ef4444";
+  }
+
+  document.getElementById("areaResult").innerHTML = `
+    Risk Score: ${score} <br><br>
+    <span style="color:${color}; font-size:20px; font-weight:bold;">
+      ${resultText}
+    </span>
+  `;
+ };
+
+
+ 
+
+ function checkAreaSafety() {
+
+  let locationInput = document.getElementById("checkLocation").value.trim().toLowerCase();
+  let time = document.getElementById("timeSelect").value;
+
+  let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
+  let emotionRisk = parseInt(localStorage.getItem("emotionRisk")) || 0;
+
+  let resultDiv = document.getElementById("areaResult");
+
+  if (locationInput === "") {
+    resultDiv.innerHTML = "Please enter area name.";
+    return;
+  }
+
+  // Filter location (case insensitive)
+  let filtered = incidents.filter(i => 
+    i.location && i.location.toLowerCase() === locationInput
+  );
+
+  let high = 0, medium = 0, low = 0;
+
+  filtered.forEach(i => {
+    if (i.severity === "High") high++;
+    if (i.severity === "Medium") medium++;
+    if (i.severity === "Low") low++;
+  });
+
+  // Risk Score Calculation
+  let score = (high * 3) + (medium * 2) + low;
+
+  if (time === "night") score += 2;
+
+  score += emotionRisk;
+
+  let status = "";
+  let color = "";
+
+  if (score <= 3) {
+    status = "✅ SAFE";
+    color = "#22c55e";
+  } 
+  else if (score <= 7) {
+    status = "⚠ OK (Be Alert)";
+    color = "#eab308";
+  } 
+  else {
+    status = "❌ DANGEROUS";
+    color = "#ef4444";
+  }
+
+  // If no incidents at all
+  if (filtered.length === 0) {
+    status = "✅ SAFE (No Incident Data)";
+    color = "#22c55e";
+  }
+
+  resultDiv.innerHTML = `
+    <h2 style="color:${color}; font-size:28px;">
+      ${status}
+    </h2>
+    <p>Risk Score: ${score}</p>
+  `;
+ }
+
+
+    let recognition;
+
+ function startEmotionDetection() {
+
+  if (!('webkitSpeechRecognition' in window)) {
+    alert("Speech Recognition not supported in this browser");
+    return;
+  }
+
+  recognition = new webkitSpeechRecognition();
+  recognition.continuous = true;
+  recognition.lang = "en-US";
+
+  recognition.onresult = function(event) {
+
+    let transcript = event.results[event.results.length - 1][0].transcript.toLowerCase();
+    document.getElementById("voiceText").innerText = transcript;
+
+    detectEmotion(transcript);
+  };
+
+  recognition.start();
+ }
+
+ function stopEmotionDetection() {
+  if (recognition) recognition.stop();
+ }
+
+ function detectEmotion(text) {
+
+  let panicWords = ["help", "save me", "stop", "please", "emergency"];
+  let fearWords = ["scared", "afraid", "danger", "follow", "threat"];
+  let stressWords = ["worried", "nervous", "unsafe", "uncomfortable"];
+
+  let result = "🙂 Normal";
+  let color = "#22c55e";
+
+  if (panicWords.some(word => text.includes(word))) {
+    result = "😰 Panic Detected!";
+    color = "#ef4444";
+
+    autoIncreaseRisk();
+    autoSOS();
+
+  } else if (fearWords.some(word => text.includes(word))) {
+    result = "😨 Fear Detected";
+    color = "#f97316";
+    autoIncreaseRisk();
+
+  } else if (stressWords.some(word => text.includes(word))) {
+    result = "😟 Stress Detected";
+    color = "#eab308";
+  }
+
+  let emotionDisplay = document.getElementById("emotionResult");
+  emotionDisplay.innerText = result;
+  emotionDisplay.style.color = color;
+ }
+
+ function autoIncreaseRisk() {
+
+  let currentScore = parseInt(localStorage.getItem("emotionRisk")) || 0;
+  currentScore += 2;
+
+  localStorage.setItem("emotionRisk", currentScore);
+
+  console.log("Risk Increased:", currentScore);
+ }
+
+ function autoSOS() {
+
+  alert("🚨 AI Triggered SOS due to Panic Detection!");
+ }
+
+ function showSection(sectionId) {
+  document.querySelectorAll(".section").forEach(sec => {
+    sec.style.display = "none";
+  });
+  document.getElementById(sectionId).style.display = "block";
+ }
+
+ function reportIncident() {
+  let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
+
+  const incident = {
+    type: type.value,
+    severity: severity.value,
+    location: location.value,
+    description: desc.value
+  };
+
+  incidents.push(incident);
+  localStorage.setItem("incidents", JSON.stringify(incidents));
+  document.getElementById("totalIncidents").innerText = incidents.length;
+  alert("Incident Reported!");
+ }
+
+
+
+
+//  Calculate location risk for women travelling
+ function calculateLocationRisk() {
+
+  let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
+  let riskResults = document.getElementById("riskResults");
+  riskResults.innerHTML = "";
+
+  if (incidents.length === 0) {
+    riskResults.innerHTML = "No data available.";
+    return;
+  }
+
+  let locationData = {};
+
+  // Group incidents by location
+  incidents.forEach(i => {
+    if (!locationData[i.location]) {
+      locationData[i.location] = { high:0, medium:0, low:0 };
+    }
+
+    if (i.severity === "High") locationData[i.location].high++;
+    if (i.severity === "Medium") locationData[i.location].medium++;
+    if (i.severity === "Low") locationData[i.location].low++;
+  });
+
+  let highestRisk = 0;
+  let dangerousLocation = "";
+
+  for (let loc in locationData) {
+
+    let data = locationData[loc];
+    let score = (data.high * 3) + (data.medium * 2) + data.low;
+
+    let level = "";
+    let color = "";
+
+    if (score <= 3) {
+      level = "🟢 Low Risk";
+      color = "#22c55e";
+    } else if (score <= 6) {
+      level = "🟡 Medium Risk";
+      color = "#eab308";
+    } else {
+      level = "🔴 High Risk";
+      color = "#ef4444";
+    }
+
+    if (score > highestRisk) {
+      highestRisk = score;
+      dangerousLocation = loc;
+    }
+
+    riskResults.innerHTML += `
+      <div style="margin-bottom:15px;">
+        <strong>${loc}</strong><br>
+        Score: ${score} <br>
+        <span style="color:${color}; font-weight:bold;">
+          ${level}
+        </span>
+      </div>
+    `;
+  }
+
+  riskResults.innerHTML += `
+    <hr>
+    <h3 style="color:#ef4444;">
+      🚨 Most Dangerous Area: ${dangerousLocation}
+    </h3>
+  `;
+ }
+ function chatbotReply() {
+  const input = chatInput.value.toLowerCase();
+  let response = "Stay safe.";
+
+  if(input.includes("police"))
+    response = "Call emergency number 100 immediately.";
+  else if(input.includes("help"))
+    response = "Press SOS button immediately.";
+  else if(input.includes("legal"))
+    response = "You can file FIR at nearest police station.";
+
+  document.getElementById("chatOutput").innerText = response;
+ }
+
+ function sendSOS() {
+  alert("🚨 SOS Alert Sent to Emergency Contacts!");
+ }
+
+ function getLocationRiskScore(locationName) {
+
+  let incidents = JSON.parse(localStorage.getItem("incidents")) || [];
+
+  let filtered = incidents.filter(i => 
+    i.location && i.location.toLowerCase() === locationName.toLowerCase()
+  );
+
+  let high = filtered.filter(i => i.severity === "High").length;
+  let medium = filtered.filter(i => i.severity === "Medium").length;
+  let low = filtered.filter(i => i.severity === "Low").length;
+
+  return (high * 3) + (medium * 2) + low;
+ }
+
+ function calculateSafeRoute() {
+
+  let start = document.getElementById("startLocation").value.trim();
+  let end = document.getElementById("endLocation").value.trim();
+  let resultDiv = document.getElementById("routeResult");
+
+  if (!start || !end) {
+    resultDiv.innerHTML = "Please enter start and destination.";
+    return;
+  }
+
+  // Demo midpoints (simulate real areas)
+  let possibleRoutes = [
+    [start, "FC Road", end],
+    [start, "Shivajinagar", end],
+    [start, "Hinjewadi", end],
+    [start, "Pune Station", end]
+  ];
+
+  let safestRoute = null;
+  let lowestRisk = Infinity;
+
+  possibleRoutes.forEach(route => {
+
+    let totalRisk = 0;
+
+    route.forEach(loc => {
+      totalRisk += getLocationRiskScore(loc);
+    });
+
+    if (totalRisk < lowestRisk) {
+      lowestRisk = totalRisk;
+      safestRoute = route;
+    }
+  });
+
+  let safetyStatus = "";
+  let color = "";
+
+  if (lowestRisk <= 3) {
+    safetyStatus = "🟢 Very Safe Route";
+    color = "#22c55e";
+  } 
+  else if (lowestRisk <= 7) {
+    safetyStatus = "🟡 Moderate Risk Route";
+    color = "#eab308";
+  } 
+  else {
+    safetyStatus = "🔴 Risky Route (Avoid if possible)";
+    color = "#ef4444";
+  }
+
+  resultDiv.innerHTML = `
+    <h3 style="color:${color};">${safetyStatus}</h3>
+    <p><strong>Suggested Route:</strong></p>
+    <p>${safestRoute.join(" ➝ ")}</p>
+    <p>Total Risk Score: ${lowestRisk}</p>
+  `;
+ }
+
+ // Generate Random Monthly Data
+ function generateMonthlyData() {
+  let data = [];
+  for (let i = 0; i < 12; i++) {
+    data.push(Math.floor(Math.random() * 20) + 5);
+  }
+  return data;
+ }
+</script>
+
+</body>
+</html>
